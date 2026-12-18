@@ -83,8 +83,8 @@ section + section { margin-top: 72px; }
 .meta { display: block; margin-top: 12px; font-size: 13px; color: var(--accent); }
 
 /* Education */
-.edu { display: grid; grid-template-columns: 140px 1fr; gap: 24px; padding: 22px 0; }
-.when { font-size: 14px; color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.edu { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 22px 0; }
+.when { white-space: nowrap; font-size: 14px; color: var(--muted); padding-top: 4px; font-variant-numeric: tabular-nums; }
 .edu h3 { font: 500 22px/1.25 var(--serif); letter-spacing: -0.01em; margin-bottom: 4px; }
 .edu .note { color: var(--muted); font-size: 15px; margin-top: 2px; }
 
@@ -116,3 +116,5 @@ footer a:hover { color: var(--fg); }
 .id { display: flex; align-items: center; gap: 20px; }
 .avatar { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--line); flex: none; box-shadow: 0 0 0 1px var(--line); }
 @media (max-width: 640px) { .avatar { width: 64px; height: 64px; } .id { gap: 16px; } }
+.edu + .edu { border-top: 1px solid var(--line); }
+section:nth-of-type(3) { animation-delay: .24s; }

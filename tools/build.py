@@ -98,18 +98,35 @@ def row(p):
   </li>'''
 
 
-EDU = '''<section>
-<h2 class="label">Education</h2>
-<div class="edu">
-  <span class="when">2024 &ndash; 2029</span>
+EXPERIENCE = [
+    ("Feb 2026 &ndash; present", "Freelance maths and physics tutor", "Self-employed &middot; Part-time",
+     "Tutoring upper secondary students in maths and physics, with clients I find myself."),
+    ("Sep 2025 &ndash; present", "Private maths tutor", "MentorNorge AS &middot; Part-time", ""),
+    ("Sep 2024 &ndash; Aug 2025", "Assistant basketball coach", "S&oslash;rsia Lions Basketballklubb, Trondheim &middot; Part-time", ""),
+    ("Jun 2023 &ndash; Jan 2026", "Retail assistant", "Lyreco Norge, Trondheim &middot; Part-time", ""),
+]
+
+EDUCATION = [
+    ("2024 &ndash; 2029", "Cybernetics and Robotics, MSc", "NTNU, Trondheim",
+     "Five-year integrated master&rsquo;s programme, expected to finish in 2029"),
+]
+
+
+def timeline(label, items):
+    rows = []
+    for when, title, where, note in items:
+        note_html = f'\n    <p class="note">{note}</p>' if note else ''
+        rows.append(f'''<div class="edu">
+  <span class="when">{when}</span>
   <div>
-    <h3>Cybernetics and Robotics, MSc</h3>
-    <p>NTNU, Trondheim</p>
-    <p class="note">Five-year integrated master&rsquo;s programme, expected to finish in 2029</p>
+    <h3>{title}</h3>
+    <p>{where}</p>{note_html}
   </div>
-</div>
-</section>
-'''
+</div>''')
+    return f'<section>\n<h2 class="label">{label}</h2>\n' + "\n".join(rows) + '\n</section>\n'
+
+
+EDU = timeline("Experience", EXPERIENCE) + timeline("Education", EDUCATION)
 
 page("index", "Arda Dogan",
      '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
