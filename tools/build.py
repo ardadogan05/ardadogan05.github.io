@@ -105,7 +105,7 @@ EXPERIENCE = [
 ]
 
 EDUCATION = [
-    ("2024 &ndash; 2029", '<a class="ext-link" href="https://www.ntnu.no/studier/mttk">Cybernetics and Robotics, MSc{ARROW}</a>', "NTNU, Trondheim",
+    ("2024 &ndash; 2029", '<a class="ext-link" href="https://www.ntnu.no/studier/mttk">Cybernetics and Robotics, MSc' + ARROW + '</a>', "NTNU, Trondheim",
      "Five-year integrated master&rsquo;s programme, expected to finish in 2029"),
 ]
 
