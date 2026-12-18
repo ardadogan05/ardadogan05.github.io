@@ -102,8 +102,6 @@ EXPERIENCE = [
     ("Feb 2026 &ndash; present", "Freelance maths and physics tutor", "Self-employed &middot; Part-time",
      "Tutoring upper secondary students in maths and physics, with clients I find myself."),
     ("Sep 2025 &ndash; present", "Private maths tutor", "MentorNorge AS &middot; Part-time", ""),
-    ("Sep 2024 &ndash; Aug 2025", "Assistant basketball coach", "S&oslash;rsia Lions Basketballklubb, Trondheim &middot; Part-time", ""),
-    ("Jun 2023 &ndash; Jan 2026", "Retail assistant", "Lyreco Norge, Trondheim &middot; Part-time", ""),
 ]
 
 EDUCATION = [
