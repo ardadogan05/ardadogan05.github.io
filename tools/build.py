@@ -181,6 +181,10 @@ def parse_essay(text):
             toc.append((slug, num, inline(title)))
             numhtml = f'<span class="sec-num">{num}</span> ' if num else ""
             parts.append(f'<h2 id="{slug}">{numhtml}{inline(title)}</h2>')
+        elif re.fullmatch(r'!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)', b):
+            m = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)', b)
+            cap = f"<figcaption>{inline(m[3])}</figcaption>" if m[3] else ""
+            parts.append(f'<figure><img src="{_html.escape(m[2])}" alt="{_html.escape(m[1])}" loading="lazy">{cap}</figure>')
         elif b.startswith("> "):
             parts.append("<blockquote><p>" + inline(" ".join(l[2:] for l in b.splitlines())) + "</p></blockquote>")
         elif re.match(r"^(- |\d+\. )", b):

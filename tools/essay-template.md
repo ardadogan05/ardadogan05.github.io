@@ -21,6 +21,8 @@ Every other heading gets a number automatically: 1, 2, 3 and so on.
 
 ## Second main section
 
+![Describe the image for screen readers](/assets/essays/your-slug/figure-1.png "Optional caption shown under the image")
+
 More text here.[^2]
 
 ## Closing thoughts {-}

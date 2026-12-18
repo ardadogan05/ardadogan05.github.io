@@ -190,3 +190,6 @@ section:nth-of-type(3) { animation-delay: .24s; }
   .prose { font-size: 18px; }
   .essay-row { flex-direction: column; gap: 6px; }
 }
+.prose figure { margin: 2em 0; }
+.prose figure img { width: 100%; border-radius: 6px; }
+.prose figcaption { font: 14px/1.5 var(--sans); color: var(--muted); margin-top: 10px; text-align: center; }
