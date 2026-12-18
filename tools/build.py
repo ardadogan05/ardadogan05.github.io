@@ -105,7 +105,7 @@ EXPERIENCE = [
 ]
 
 EDUCATION = [
-    ("2024 &ndash; 2029", "Cybernetics and Robotics, MSc", "NTNU, Trondheim",
+    ("2024 &ndash; 2029", '<a class="ext-link" href="https://www.ntnu.no/studier/mttk">Cybernetics and Robotics, MSc{ARROW}</a>', "NTNU, Trondheim",
      "Five-year integrated master&rsquo;s programme, expected to finish in 2029"),
 ]
 
@@ -124,7 +124,7 @@ def timeline(label, items):
     return f'<section>\n<h2 class="label">{label}</h2>\n' + "\n".join(rows) + '\n</section>\n'
 
 
-EDU = timeline("Experience", EXPERIENCE) + timeline("Education", EDUCATION)
+EDU = timeline("Education", EDUCATION) + timeline("Experience", EXPERIENCE)
 
 page("index", "Arda Dogan",
      '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
