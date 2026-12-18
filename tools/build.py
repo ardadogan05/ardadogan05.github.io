@@ -1,0 +1,101 @@
+import sys, os
+
+out = sys.argv[1]
+
+PROJECTS = [
+    dict(name="Hardware-in-the-loop cart-pole", repo="cart-pole", img="cart-pole.jpg",
+         alt="Cart-pole simulation in the browser", pos="left center",
+         text="An LQR controller and Kalman filter on an ESP32, balancing a nonlinear cart-pole simulated in Python from noisy sensor readings.",
+         meta="Control theory · Embedded · C++ · Python"),
+    dict(name="Simulated robot arm", repo="SimulatedRobotArm", img="robot-arm.gif",
+         alt="Inverse kinematics solvers on a 3-link arm", pos="center",
+         text="Analytical, numerical and neural inverse kinematics for 2- and 3-link arms, compared on accuracy, speed and reliability.",
+         meta="Robotics · Neural networks · PyTorch"),
+    dict(name="Football match prediction", repo="Football-prediction-model", img="football.png",
+         alt="Match prediction dashboard", pos="left top",
+         text="Poisson regression models for goals across Europe's top five leagues, with a dashboard for match forecasts.",
+         meta="Machine learning · scikit-learn · Streamlit"),
+]
+
+ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75h7.75v7.75M12 4 3.75 12.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def page(name, title, body):
+    def nav(href, label, key):
+        cur = ' aria-current="page"' if key == name else ''
+        return f'<a href="{href}"{cur}>{label}</a>'
+    html = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="Projects and essays by Arda Dogan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23f3eee6'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="id">
+    <img class="avatar" src="https://github.com/ardadogan05.png?size=240" alt="Arda Dogan" width="76" height="76">
+    <div>
+    <a class="name" href="/">Arda Dogan</a>
+    <p class="role">Cybernetics and Robotics student at NTNU</p>
+    </div>
+  </div>
+  <nav>
+    {nav("/", "Projects", "index")}{nav("/essays/", "Essays", "essays")}
+    <a href="https://github.com/ardadogan05" class="ext">GitHub{ARROW}</a>
+    <a href="https://no.linkedin.com/in/ardahdogan" class="ext">LinkedIn{ARROW}</a>
+  </nav>
+</header>
+<main>
+{body}
+</main>
+<footer>
+  <span>&copy; 2026 Arda Dogan</span>
+  <span><a href="https://github.com/ardadogan05">GitHub</a> &middot; <a href="https://no.linkedin.com/in/ardahdogan">LinkedIn</a></span>
+</footer>
+</div>
+</body>
+</html>
+'''
+    path = os.path.join(out, 'index.html' if name == 'index' else f'{name}/index.html')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w').write(html)
+
+
+def row(i, p):
+    url = f'https://github.com/ardadogan05/{p["repo"]}'
+    return f'''  <li>
+    <a class="project" href="{url}">
+      <img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">
+      <div>
+        <span class="num">{i:02d}</span>
+        <h2>{p["name"]}{ARROW}</h2>
+        <p>{p["text"]}</p>
+        <span class="meta">{p["meta"]}</span>
+      </div>
+    </a>
+  </li>'''
+
+
+EDU = '''<section>
+<h2 class="label">Education</h2>
+<div class="edu">
+  <span class="when">2024 &ndash; 2029</span>
+  <div>
+    <h3>Cybernetics and Robotics, MSc</h3>
+    <p>NTNU, Trondheim</p>
+    <p class="note">Five-year integrated master&rsquo;s programme, expected to finish in 2029</p>
+  </div>
+</div>
+</section>
+'''
+
+page("index", "Arda Dogan",
+     '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(i, p) for i, p in enumerate(PROJECTS, 1)) + '\n</ul>\n</section>\n' + EDU)
+
+page("essays", "Essays · Arda Dogan",
+     '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>')
