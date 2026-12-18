@@ -3,15 +3,15 @@ import sys, os
 out = sys.argv[1]
 
 PROJECTS = [
-    dict(name="Hardware-in-the-loop cart-pole", repo="cart-pole", img="cart-pole.jpg",
+    dict(name="Hardware-in-the-loop cart-pole", repo="cart-pole", start="2026-08", end="2026-08", img="cart-pole.jpg",
          alt="Cart-pole simulation in the browser", pos="left center",
          text="An LQR controller and Kalman filter on an ESP32, balancing a nonlinear cart-pole simulated in Python from noisy sensor readings.",
          meta="Control theory · Embedded · C++ · Python"),
-    dict(name="Simulated robot arm", repo="SimulatedRobotArm", img="robot-arm.gif",
+    dict(name="Simulated robot arm", repo="SimulatedRobotArm", start="2026-06", end="2026-07", img="robot-arm.gif",
          alt="Inverse kinematics solvers on a 3-link arm", pos="center",
          text="Analytical, numerical and neural inverse kinematics for 2- and 3-link arms, compared on accuracy, speed and reliability.",
          meta="Robotics · Neural networks · PyTorch"),
-    dict(name="Football match prediction", repo="Football-prediction-model", img="football.png",
+    dict(name="Football match prediction", repo="Football-prediction-model", start="2025-08", end="2026-07", img="football.png",
          alt="Match prediction dashboard", pos="left top",
          text="Poisson regression models for goals across Europe's top five leagues, with a dashboard for match forecasts.",
          meta="Machine learning · scikit-learn · Streamlit"),
@@ -66,13 +66,30 @@ def page(name, title, body):
     open(path, 'w').write(html)
 
 
-def row(i, p):
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def fmt(ym):
+    y, m = ym.split("-")
+    return f"{MONTHS[int(m) - 1]} {y}"
+
+
+def span(p):
+    a, b = p["start"], p["end"]
+    if a == b:
+        return fmt(a)
+    if a[:4] == b[:4]:
+        return f"{MONTHS[int(a[5:]) - 1]} &ndash; {fmt(b)}"
+    return f"{fmt(a)} &ndash; {fmt(b)}"
+
+
+def row(p):
     url = f'https://github.com/ardadogan05/{p["repo"]}'
     return f'''  <li>
     <a class="project" href="{url}">
       <img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">
       <div>
-        <span class="num">{i:02d}</span>
+        <span class="num">{span(p)}</span>
         <h2>{p["name"]}{ARROW}</h2>
         <p>{p["text"]}</p>
         <span class="meta">{p["meta"]}</span>
@@ -95,7 +112,7 @@ EDU = '''<section>
 '''
 
 page("index", "Arda Dogan",
-     '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(i, p) for i, p in enumerate(PROJECTS, 1)) + '\n</ul>\n</section>\n' + EDU)
+     '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
 
 page("essays", "Essays · Arda Dogan",
      '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>')

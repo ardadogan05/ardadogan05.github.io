@@ -72,7 +72,7 @@ section + section { margin-top: 72px; }
   transition: transform .35s ease;
 }
 .project:hover img { transform: translateY(-3px); }
-.num { display: block; font: 500 13px/1 var(--serif); color: var(--accent); margin-bottom: 10px; letter-spacing: .05em; }
+.num { display: block; font-size: 13px; line-height: 1; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .project h2 {
   font: 500 24px/1.25 var(--serif); letter-spacing: -0.01em; margin-bottom: 8px;
   display: flex; align-items: center; gap: 6px;
