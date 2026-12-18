@@ -20,7 +20,7 @@ PROJECTS = [
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75h7.75v7.75M12 4 3.75 12.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
-def page(name, title, body):
+def page(name, title, body, path=None, body_class=""):
     def nav(href, label, key):
         cur = ' aria-current="page"' if key == name else ''
         return f'<a href="{href}"{cur}>{label}</a>'
@@ -34,7 +34,7 @@ def page(name, title, body):
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23f3eee6'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
+<body class="{body_class}">
 <div class="wrap">
 <header>
   <div class="id">
@@ -61,7 +61,7 @@ def page(name, title, body):
 </body>
 </html>
 '''
-    path = os.path.join(out, 'index.html' if name == 'index' else f'{name}/index.html')
+    path = path or os.path.join(out, 'index.html' if name == 'index' else f'{name}/index.html')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w').write(html)
 
@@ -129,5 +129,122 @@ EDU = timeline("Education", EDUCATION) + timeline("Experience", EXPERIENCE)
 page("index", "Arda Dogan",
      '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
 
-page("essays", "Essays · Arda Dogan",
-     '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>')
+# ---------------------------------------------------------------------------
+# Essays
+#
+# Each essay is a Markdown-like text file in tools/essays/<slug>.md, rendered
+# to /essays/<slug>/. Only files listed in that folder are published, so keep
+# drafts OUT of the repository (GitHub Pages serves every file in it).
+# See tools/essay-template.md for the format.
+# ---------------------------------------------------------------------------
+import re, html as _html
+from datetime import date as _date
+
+ESSAY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "essays")
+
+
+def inline(t):
+    t = _html.escape(t, quote=False)
+    t = re.sub(r"\[\^(\w+)\]", lambda m: f'<sup class="fn-ref"><a href="#fn-{m[1]}" id="ref-{m[1]}">{m[1]}</a></sup>', t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<!\*)\*(?!\s)(.+?)(?<!\s)\*", r"<em>\1</em>", t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    return t.replace("--", "&ndash;")
+
+
+def parse_essay(text):
+    meta, body = {}, text
+    if text.startswith("---"):
+        head, body = text[3:].split("\n---", 1)
+        for line in head.strip().splitlines():
+            k, _, v = line.partition(":")
+            meta[k.strip()] = v.strip()
+    notes, blocks = {}, []
+    for chunk in re.split(r"\n\s*\n", body.strip()):
+        m = re.match(r"\[\^(\w+)\]:\s*(.*)", chunk, re.S)
+        if m:
+            notes[m[1]] = inline(" ".join(m[2].split()))
+        else:
+            blocks.append(chunk.strip())
+    toc, parts, n = [], [], 0
+    for b in blocks:
+        if b.startswith("## "):
+            title = b[3:].strip()
+            numbered = not title.endswith("{-}")
+            title = title.removesuffix("{-}").strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+            num = ""
+            if numbered:
+                n += 1
+                num = f"{n}."
+            toc.append((slug, num, inline(title)))
+            numhtml = f'<span class="sec-num">{num}</span> ' if num else ""
+            parts.append(f'<h2 id="{slug}">{numhtml}{inline(title)}</h2>')
+        elif b.startswith("> "):
+            parts.append("<blockquote><p>" + inline(" ".join(l[2:] for l in b.splitlines())) + "</p></blockquote>")
+        elif re.match(r"^(- |\d+\. )", b):
+            tag = "ol" if b[0].isdigit() else "ul"
+            items = re.split(r"\n(?=- |\d+\. )", b)
+            lis = "".join("<li>" + inline(" ".join(re.sub(r"^(- |\d+\. )", "", it).split())) + "</li>" for it in items)
+            parts.append(f"<{tag}>{lis}</{tag}>")
+        else:
+            parts.append("<p>" + inline(" ".join(b.split())) + "</p>")
+    return meta, toc, "\n".join(parts), notes
+
+
+def nice_date(iso):
+    d = _date.fromisoformat(iso)
+    return f"{['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
+
+
+def essay_html(meta, toc, body, notes):
+    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    mins = max(1, round(words / 230))
+    toc_html = "".join(f'<li><a href="#{s}"><span class="sec-num">{num}</span>{t}</a></li>' for s, num, t in toc)
+    notes_html = ""
+    if notes:
+        items = "".join(f'<li id="fn-{k}"><span class="fn-num">{k}</span><p>{v} <a class="fn-back" href="#ref-{k}" aria-label="Back to text">&#8617;</a></p></li>' for k, v in notes.items())
+        notes_html = f'<section class="footnotes" aria-label="Footnotes"><h2 class="label">Notes</h2><ol>{items}</ol></section>'
+    sub = f'<p class="essay-sub">{inline(meta["subtitle"])}</p>' if meta.get("subtitle") else ""
+    contents = f'''<aside class="toc"><details open><summary>Contents</summary><ol>{toc_html}</ol></details></aside>''' if toc else ""
+    return f'''<article class="essay">
+<div class="essay-main">
+<div class="essay-head">
+  <a class="back" href="/essays/">&larr; Essays</a>
+  <h1>{inline(meta.get("title", "Untitled"))}</h1>
+  {sub}
+  <p class="essay-meta">{nice_date(meta["date"])} &middot; {mins} min read</p>
+</div>
+{contents}
+<div class="prose">
+{body}
+</div>
+{notes_html}
+</div>
+</article>'''
+
+
+ESSAYS = []
+if os.path.isdir(ESSAY_DIR):
+    for f in sorted(os.listdir(ESSAY_DIR)):
+        if f.endswith(".md"):
+            meta, toc, body, notes = parse_essay(open(os.path.join(ESSAY_DIR, f)).read())
+            slug = f[:-3]
+            ESSAYS.append((slug, meta))
+            page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', essay_html(meta, toc, body, notes),
+                 path=os.path.join(out, "essays", slug, "index.html"), body_class="reading")
+
+ESSAYS.sort(key=lambda e: e[1]["date"], reverse=True)
+
+if ESSAYS:
+    rows = "\n".join(
+        f'''  <li><a class="essay-row" href="/essays/{slug}/">
+    <div><h2>{inline(m["title"])}</h2>{f'<p>{inline(m["subtitle"])}</p>' if m.get("subtitle") else ""}</div>
+    <time datetime="{m["date"]}">{nice_date(m["date"])}</time>
+  </a></li>''' for slug, m in ESSAYS)
+    essays_body = f'<section>\n<h2 class="label">Essays</h2>\n<ul class="essay-list">\n{rows}\n</ul>\n</section>'
+else:
+    essays_body = '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>'
+
+page("essays", "Essays · Arda Dogan", essays_body)
