@@ -4,7 +4,8 @@ out = sys.argv[1]
 
 PROJECTS = [
     dict(name="Hardware-in-the-loop cart-pole", repo="cart-pole", start="2026-08", end="2026-08", img="cart-pole.jpg",
-         alt="Cart-pole simulation in the browser", pos="left center",
+         img_dark="cart-pole-dark.jpg", updated="UI updated Dec 2026",
+         alt="Cart-pole simulation in the browser", pos="center top",
          text="An LQR controller and Kalman filter on an ESP32, balancing a nonlinear cart-pole simulated in Python from noisy sensor readings.",
          meta="Control theory · Embedded · C++ · Python"),
     dict(name="Simulated robot arm", repo="SimulatedRobotArm", start="2026-06", end="2026-07", img="robot-arm.gif",
@@ -12,7 +13,8 @@ PROJECTS = [
          text="Analytical, numerical and neural inverse kinematics for 2- and 3-link arms, compared on accuracy, speed and reliability.",
          meta="Robotics · Neural networks · PyTorch"),
     dict(name="Football match prediction", repo="Football-prediction-model", start="2025-08", end="2026-07", img="football.png",
-         alt="Match prediction dashboard", pos="left top",
+         img_dark="football-dark.png", updated="UI updated Dec 2026",
+         alt="Match prediction dashboard", pos="center top",
          text="Poisson regression models for goals across Europe's top five leagues, with a dashboard for match forecasts.",
          meta="Machine learning · scikit-learn · Streamlit"),
 ]
@@ -85,11 +87,17 @@ def span(p):
 
 def row(p):
     url = f'https://github.com/ardadogan05/{p["repo"]}'
+    date_label = span(p)
+    if p.get("updated"):
+        date_label = f'{date_label} &middot; {p["updated"]}'
+    img_html = f'<img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">'
+    if p.get("img_dark"):
+        img_html = f'<picture><source srcset="/assets/img/{p["img_dark"]}" media="(prefers-color-scheme: dark)">{img_html}</picture>'
     return f'''  <li>
     <a class="project" href="{url}">
-      <img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">
+      {img_html}
       <div>
-        <span class="num">{span(p)}</span>
+        <span class="num">{date_label}</span>
         <h2>{p["name"]}{ARROW}</h2>
         <p>{p["text"]}</p>
         <span class="meta">{p["meta"]}</span>
