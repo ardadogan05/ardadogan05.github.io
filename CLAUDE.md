@@ -114,7 +114,7 @@ dict(name="Project name", repo="GitHubRepoName", img="file.png",
 - **Dates:** use the first and last *meaningful* commits
   (`git log --reverse --format=%as | head -1` and `git log -1`). Ignore later typo or README fixes.
   Projects are sorted with the most recently finished first.
-- Optional `demo="/demos/<name>/"` adds a "Try the simulation" link. `demos/cart-pole/` is a copy of
+- Optional `demo="/demos/<name>/"` adds a filled "Try demo" button. `demos/cart-pole/` is a copy of
   the browser simulation in the cart-pole repo (`animation/`): `sim.js` and `style.css` are unchanged
   copies, and `index.html` is edited by hand (back link, note that it is only a simulation, no ESP32
   tab, no Google Fonts). To update it, copy those two files over again. Keep the note: Arda doesn't

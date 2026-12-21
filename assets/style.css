@@ -93,12 +93,16 @@ section + section { margin-top: 72px; }
 .meta { display: block; margin-top: 12px; font-size: 13px; color: var(--accent); }
 .project h2 a { transition: color .15s; }
 .project h2 a:hover { color: var(--accent); }
-.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 14px; font-weight: 500; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 14px; font-size: 14px; font-weight: 500; }
 .links a {
   display: inline-flex; align-items: center; gap: 4px; padding-bottom: 1px;
   border-bottom: 1px solid var(--muted); transition: color .15s, border-color .15s;
 }
 .links a:hover { color: var(--accent); border-color: var(--accent); }
+.links a.demo {
+  color: var(--bg); background: var(--fg); padding: 6px 16px; border: 0; border-radius: 30px; transition: background .15s;
+}
+.links a.demo:hover { color: var(--bg); background: var(--accent); }
 
 /* Education */
 .edu { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 22px 0; }

@@ -163,7 +163,7 @@ def row(p):
     img_html = f'<img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">'
     if p.get("img_dark"):
         img_html = f'<picture><source srcset="/assets/img/{p["img_dark"]}" media="(prefers-color-scheme: dark)">{img_html}</picture>'
-    demo = f'<a href="{p["demo"]}">Try the simulation</a>' if p.get("demo") else ""
+    demo = f'<a class="demo" href="{p["demo"]}" aria-label="Try demo: {p["name"]}">Try demo</a>' if p.get("demo") else ""
     return f'''  <li class="project">
     <button class="shot" type="button" aria-label="Enlarge image: {p["name"]}" data-caption="{p["name"]}">
       {img_html}
