@@ -80,6 +80,17 @@ grep -rn '{[A-Za-z_]*}' --include=index.html .   # must print nothing
 6. **Commit and push to `main`**, but only once Arda has approved publishing. Then confirm
    the deploy succeeded and open the live URL.
 
+### Translation (always add one)
+Arda wants every essay in both Norwegian and English. The original is shown by default, and a
+toggle switches to the translation. When adding an essay, also write the translation yourself
+(Norwegian to English, or English to Norwegian):
+- Original: `tools/essays/<slug>.md` with `lang: no` (or `lang: en`) in the header.
+- Translation: `tools/essays/<slug>.<lang>.md`, for example `<slug>.en.md`, with its own translated
+  `title:` (and `subtitle:` if any). Keep every link, footnote and heading in the same place,
+  with the same URLs. The date is copied from the original.
+- The build adds the toggle, a short "translated with AI" note, and "Also in English" on the
+  Essays list. Show Arda both versions before publishing.
+
 If an essay is published elsewhere first, Arda may want only a link instead of the full text.
 Ask which they want.
 

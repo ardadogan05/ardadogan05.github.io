@@ -280,7 +280,7 @@ def nice_date(iso):
     return f"{['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
 
 
-def essay_html(meta, toc, body, notes):
+def essay_html(meta, toc, body, notes, toggle="", note=""):
     words = len(re.sub(r"<[^>]+>", " ", body).split())
     mins = max(1, round(words / 230))
     toc_html = "".join(f'<li><a href="#{s}"><span class="sec-num">{num}</span>{t}</a></li>' for s, num, t in toc)
@@ -298,6 +298,7 @@ def essay_html(meta, toc, body, notes):
   <h1>{inline(meta.get("title", "Untitled"))}</h1>
   {sub}
   <p class="essay-meta">{nice_date(meta["date"])} &middot; {mins} min read</p>
+  {toggle}{note}
 </div>
 {contents}
 <div class="prose">
@@ -309,23 +310,85 @@ def essay_html(meta, toc, body, notes):
 
 
 ESSAYS = []
+
+# Language names for the translation toggle
+LANG_NAMES = {"no": "Norsk", "nb": "Norsk", "nn": "Norsk", "en": "English"}
+# Text shown on a translated version, written in the translation's language
+TRANSLATED_NOTE = {
+    "en": "Translated from Norwegian with AI. The Norwegian text is the original.",
+    "no": "Oversatt fra engelsk med KI. Den engelske teksten er originalen.",
+}
+
+TOGGLE_JS = """<script>
+(function () {
+  var versions = document.querySelectorAll("[data-version]");
+  function show(v) {
+    versions.forEach(function (el) { el.hidden = el.dataset.version !== v; });
+    document.querySelectorAll(".lang-toggle button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.show === v ? "true" : "false");
+    });
+    var title = document.querySelector("[data-version='" + v + "'] h1");
+    if (title) document.title = title.textContent + " \u00b7 Arda Dogan";
+  }
+  document.querySelectorAll(".lang-toggle button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      show(b.dataset.show);
+      history.replaceState(null, "", b.dataset.show === "translated" ? "#translated" : location.pathname);
+    });
+  });
+  if (location.hash === "#translated") show("translated");
+})();
+</script>"""
+
+
+def lang_toggle(orig_lang, tr_lang):
+    o, t = LANG_NAMES.get(orig_lang, orig_lang), LANG_NAMES.get(tr_lang, tr_lang)
+    return (f'<div class="lang-toggle" role="group" aria-label="Language">'
+            f'<button type="button" data-show="original" aria-pressed="true">{o}<span> &middot; original</span></button>'
+            f'<button type="button" data-show="translated" aria-pressed="false">{t}<span> &middot; translated</span></button></div>')
+
+
+def prefix_ids(h, pre):
+    # keep anchors unique when two versions share one page
+    return re.sub(r'(id="|href="#)', lambda m: m[1] + pre, h)
+
+
 if os.path.isdir(ESSAY_DIR):
-    for f in sorted(os.listdir(ESSAY_DIR)):
-        if f.endswith(".md"):
-            meta, toc, body, notes = parse_essay(open(os.path.join(ESSAY_DIR, f)).read())
-            slug = f[:-3]
-            ESSAYS.append((slug, meta))
-            plain = re.sub(r"<[^>]+>", " ", body)
-            excerpt = meta.get("description") or meta.get("subtitle") or " ".join(plain.split()[:30]) + "…"
-            article_ld = '<script type="application/ld+json">' + json.dumps({
-                "@context": "https://schema.org", "@type": "Article",
-                "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"],
-                "author": {"@type": "Person", "name": "Arda Dogan", "url": SITE + "/"},
-                "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}) + '</script>'
-            page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', essay_html(meta, toc, body, notes),
-                 path=os.path.join(out, "essays", slug, "index.html"), body_class="reading",
-                 desc=_html.unescape(re.sub(r"<[^>]+>", "", excerpt)), url=f"/essays/{slug}/", og_type="article",
-                 extra_head=article_ld)
+    files = sorted(os.listdir(ESSAY_DIR))
+    for f in files:
+        # originals are <slug>.md; translations are <slug>.<lang>.md
+        if not f.endswith(".md") or re.search(r"\.[a-z]{2}\.md$", f):
+            continue
+        slug = f[:-3]
+        meta, toc, body, notes = parse_essay(open(os.path.join(ESSAY_DIR, f)).read())
+        orig_lang = meta.get("lang", "en")
+        tr_file = next((x for x in files if re.fullmatch(re.escape(slug) + r"\.([a-z]{2})\.md", x)), None)
+        if tr_file:
+            tr_lang = tr_file[len(slug) + 1:-3]
+            tmeta, ttoc, tbody, tnotes = parse_essay(open(os.path.join(ESSAY_DIR, tr_file)).read())
+            tmeta.setdefault("date", meta["date"])
+            tmeta["lang"] = tr_lang
+            toggle = lang_toggle(orig_lang, tr_lang)
+            note = f'<p class="tr-note">{TRANSLATED_NOTE.get(tr_lang, "Machine translation.")}</p>'
+            content = (f'<div data-version="original">{essay_html(meta, toc, body, notes, toggle)}</div>\n'
+                       f'<div data-version="translated" hidden>{prefix_ids(essay_html(tmeta, ttoc, tbody, tnotes, toggle, note), "t-")}</div>\n'
+                       + TOGGLE_JS)
+            meta["translated"] = LANG_NAMES.get(tr_lang, tr_lang)
+        else:
+            content = essay_html(meta, toc, body, notes)
+        ESSAYS.append((slug, meta))
+        plain = re.sub(r"<[^>]+>", " ", body)
+        excerpt = meta.get("description") or meta.get("subtitle") or " ".join(plain.split()[:30]) + "…"
+        article_ld = '<script type="application/ld+json">' + json.dumps({
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"],
+            "inLanguage": orig_lang,
+            "author": {"@type": "Person", "name": "Arda Dogan", "url": SITE + "/"},
+            "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}) + '</script>'
+        page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', content,
+             path=os.path.join(out, "essays", slug, "index.html"), body_class="reading",
+             desc=_html.unescape(re.sub(r"<[^>]+>", "", excerpt)), url=f"/essays/{slug}/", og_type="article",
+             extra_head=article_ld)
 
 ESSAYS.sort(key=lambda e: e[1]["date"], reverse=True)
 
@@ -333,7 +396,7 @@ if ESSAYS:
     rows = "\n".join(
         f'''  <li><a class="essay-row" href="/essays/{slug}/">
     <div><h2>{inline(m["title"])}</h2>{f'<p>{inline(m["subtitle"])}</p>' if m.get("subtitle") else ""}</div>
-    <time datetime="{m["date"]}">{nice_date(m["date"])}</time>
+    <time datetime="{m["date"]}">{nice_date(m["date"])}{f'<span class="also">Also in {m["translated"]}</span>' if m.get("translated") else ""}</time>
   </a></li>''' for slug, m in ESSAYS)
     essays_body = f'<section>\n<h2 class="label">Essays</h2>\n<ul class="essay-list">\n{rows}\n</ul>\n</section>'
 else:
