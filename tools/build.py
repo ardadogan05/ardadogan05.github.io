@@ -19,10 +19,27 @@ PROJECTS = [
          meta="Machine learning · scikit-learn · Streamlit"),
 ]
 
+SITE = "https://ardadogan.me"
+DEFAULT_DESC = ("Arda Dogan, Cybernetics and Robotics student at NTNU in Trondheim, Norway. "
+                "Projects in control theory, robotics and machine learning, and essays.")
+SITEMAP = []  # url paths, filled in by page()
+
+PERSON_LD = """<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Arda Dogan","url":"https://ardadogan.me/",
+"image":"https://github.com/ardadogan05.png?size=400","jobTitle":"Cybernetics and Robotics student",
+"alumniOf":{"@type":"CollegeOrUniversity","name":"Norwegian University of Science and Technology (NTNU)","url":"https://www.ntnu.no/"},
+"address":{"@type":"PostalAddress","addressLocality":"Trondheim","addressCountry":"NO"},
+"sameAs":["https://github.com/ardadogan05","https://no.linkedin.com/in/ardahdogan"]}
+</script>"""
+
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75h7.75v7.75M12 4 3.75 12.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
-def page(name, title, body, path=None, body_class=""):
+def page(name, title, body, path=None, body_class="", desc=DEFAULT_DESC, url="/", og_type="website", extra_head=""):
+    SITEMAP.append(url)
+    canonical = SITE + url
+    import html as _h
+    title_attr, desc = _h.escape(_h.unescape(title)), _h.escape(_h.unescape(desc))
     def nav(href, label, key):
         cur = ' aria-current="page"' if key == name else ''
         return f'<a href="{href}"{cur}>{label}</a>'
@@ -32,7 +49,19 @@ def page(name, title, body, path=None, body_class=""):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<meta name="description" content="Projects and essays by Arda Dogan.">
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="Arda Dogan">
+<meta property="og:title" content="{title_attr}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Arda Dogan">
+{extra_head}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23f3eee6'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -134,7 +163,7 @@ def timeline(label, items):
 
 EDU = timeline("Education", EDUCATION) + timeline("Experience", EXPERIENCE)
 
-page("index", "Arda Dogan",
+page("index", "Arda Dogan · Cybernetics and Robotics student at NTNU", extra_head=PERSON_LD, body=
      '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
 
 # ---------------------------------------------------------------------------
@@ -145,7 +174,7 @@ page("index", "Arda Dogan",
 # drafts OUT of the repository (GitHub Pages serves every file in it).
 # See tools/essay-template.md for the format.
 # ---------------------------------------------------------------------------
-import re, html as _html
+import re, json, html as _html
 from datetime import date as _date
 
 ESSAY_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "essays")
@@ -244,8 +273,17 @@ if os.path.isdir(ESSAY_DIR):
             meta, toc, body, notes = parse_essay(open(os.path.join(ESSAY_DIR, f)).read())
             slug = f[:-3]
             ESSAYS.append((slug, meta))
+            plain = re.sub(r"<[^>]+>", " ", body)
+            excerpt = meta.get("description") or meta.get("subtitle") or " ".join(plain.split()[:30]) + "…"
+            article_ld = '<script type="application/ld+json">' + json.dumps({
+                "@context": "https://schema.org", "@type": "Article",
+                "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"],
+                "author": {"@type": "Person", "name": "Arda Dogan", "url": SITE + "/"},
+                "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}) + '</script>'
             page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', essay_html(meta, toc, body, notes),
-                 path=os.path.join(out, "essays", slug, "index.html"), body_class="reading")
+                 path=os.path.join(out, "essays", slug, "index.html"), body_class="reading",
+                 desc=_html.unescape(re.sub(r"<[^>]+>", "", excerpt)), url=f"/essays/{slug}/", og_type="article",
+                 extra_head=article_ld)
 
 ESSAYS.sort(key=lambda e: e[1]["date"], reverse=True)
 
@@ -259,4 +297,11 @@ if ESSAYS:
 else:
     essays_body = '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>'
 
-page("essays", "Essays · Arda Dogan", essays_body)
+page("essays", "Essays · Arda Dogan", essays_body, url="/essays/",
+     desc="Essays by Arda Dogan, Cybernetics and Robotics student at NTNU.")
+
+# Sitemap and robots.txt for search engines
+urls = "\n".join(f"  <url><loc>{SITE}{u}</loc></url>" for u in dict.fromkeys(SITEMAP))
+open(os.path.join(out, "sitemap.xml"), "w").write(
+    f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
+open(os.path.join(out, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
