@@ -79,6 +79,7 @@ def page(name, title, body, path=None, body_class="", desc=DEFAULT_DESC, url="/"
     {nav("/", "Projects", "index")}{nav("/essays/", "Essays", "essays")}
     <a href="https://github.com/ardadogan05" class="ext">GitHub{ARROW}</a>
     <a href="https://no.linkedin.com/in/ardahdogan" class="ext">LinkedIn{ARROW}</a>
+    <a class="contact" data-u="ardahasandogan884" data-d="gmail.com" href="/#contact">Contact</a>
   </nav>
 </header>
 <main>
@@ -86,9 +87,17 @@ def page(name, title, body, path=None, body_class="", desc=DEFAULT_DESC, url="/"
 </main>
 <footer>
   <span>&copy; 2026 Arda Dogan</span>
-  <span><a href="https://github.com/ardadogan05">GitHub</a> &middot; <a href="https://no.linkedin.com/in/ardahdogan">LinkedIn</a></span>
+  <span><a class="contact-link" data-u="ardahasandogan884" data-d="gmail.com" href="/#contact">Email</a> &middot; <a href="https://github.com/ardadogan05">GitHub</a> &middot; <a href="https://no.linkedin.com/in/ardahdogan">LinkedIn</a></span>
 </footer>
 </div>
+<script>
+// The address is put together here rather than written in the page, to keep spam bots from harvesting it.
+document.querySelectorAll("[data-u]").forEach(function (a) {{
+  var m = a.dataset.u + "@" + a.dataset.d;
+  a.href = "mailto:" + m;
+  a.title = m;
+}});
+</script>
 </body>
 </html>
 '''
@@ -249,7 +258,8 @@ def essay_html(meta, toc, body, notes):
         notes_html = f'<section class="footnotes" aria-label="Footnotes"><h2 class="label">Notes</h2><ol>{items}</ol></section>'
     sub = f'<p class="essay-sub">{inline(meta["subtitle"])}</p>' if meta.get("subtitle") else ""
     contents = f'''<aside class="toc"><details open><summary>Contents</summary><ol>{toc_html}</ol></details></aside>''' if toc else ""
-    return f'''<article class="essay">
+    lang = f' lang="{_html.escape(meta["lang"])}"' if meta.get("lang") else ""
+    return f'''<article class="essay"{lang}>
 <div class="essay-main">
 <div class="essay-head">
   <a class="back" href="/essays/">&larr; Essays</a>

@@ -34,6 +34,7 @@
     <a href="/">Projects</a><a href="/essays/" aria-current="page">Essays</a>
     <a href="https://github.com/ardadogan05" class="ext">GitHub<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75h7.75v7.75M12 4 3.75 12.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <a href="https://no.linkedin.com/in/ardahdogan" class="ext">LinkedIn<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.75h7.75v7.75M12 4 3.75 12.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="contact" data-u="ardahasandogan884" data-d="gmail.com" href="/#contact">Contact</a>
   </nav>
 </header>
 <main>
@@ -44,8 +45,16 @@
 </main>
 <footer>
   <span>&copy; 2026 Arda Dogan</span>
-  <span><a href="https://github.com/ardadogan05">GitHub</a> &middot; <a href="https://no.linkedin.com/in/ardahdogan">LinkedIn</a></span>
+  <span><a class="contact-link" data-u="ardahasandogan884" data-d="gmail.com" href="/#contact">Email</a> &middot; <a href="https://github.com/ardadogan05">GitHub</a> &middot; <a href="https://no.linkedin.com/in/ardahdogan">LinkedIn</a></span>
 </footer>
 </div>
+<script>
+// The address is put together here rather than written in the page, to keep spam bots from harvesting it.
+document.querySelectorAll("[data-u]").forEach(function (a) {
+  var m = a.dataset.u + "@" + a.dataset.d;
+  a.href = "mailto:" + m;
+  a.title = m;
+});
+</script>
 </body>
 </html>
