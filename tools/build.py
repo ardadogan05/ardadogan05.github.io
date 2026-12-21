@@ -314,9 +314,10 @@ ESSAYS = []
 # Language names for the translation toggle
 LANG_NAMES = {"no": "Norsk", "nb": "Norsk", "nn": "Norsk", "en": "English"}
 # Text shown on a translated version, written in the translation's language
+# {by} is the model that wrote the translation, from "translator:" in the translation's header.
 TRANSLATED_NOTE = {
-    "en": "Translated from Norwegian with AI. The Norwegian text is the original.",
-    "no": "Oversatt fra engelsk med KI. Den engelske teksten er originalen.",
+    "en": "Translated from Norwegian by {by}. The Norwegian text is the original.",
+    "no": "Oversatt fra engelsk av {by}. Den engelske teksten er originalen.",
 }
 
 TOGGLE_JS = """<script>
@@ -369,7 +370,8 @@ if os.path.isdir(ESSAY_DIR):
             tmeta.setdefault("date", meta["date"])
             tmeta["lang"] = tr_lang
             toggle = lang_toggle(orig_lang, tr_lang)
-            note = f'<p class="tr-note">{TRANSLATED_NOTE.get(tr_lang, "Machine translation.")}</p>'
+            by = _html.escape(tmeta.get("translator", "AI"))
+            note = f'<p class="tr-note">{TRANSLATED_NOTE.get(tr_lang, "Translated by {by}.").format(by=by)}</p>'
             content = (f'<div data-version="original">{essay_html(meta, toc, body, notes, toggle)}</div>\n'
                        f'<div data-version="translated" hidden>{prefix_ids(essay_html(tmeta, ttoc, tbody, tnotes, toggle, note), "t-")}</div>\n'
                        + TOGGLE_JS)

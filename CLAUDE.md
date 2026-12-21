@@ -86,7 +86,8 @@ toggle switches to the translation. When adding an essay, also write the transla
 (Norwegian to English, or English to Norwegian):
 - Original: `tools/essays/<slug>.md` with `lang: no` (or `lang: en`) in the header.
 - Translation: `tools/essays/<slug>.<lang>.md`, for example `<slug>.en.md`, with its own translated
-  `title:` (and `subtitle:` if any). Keep every link, footnote and heading in the same place,
+  `title:` (and `subtitle:` if any), and `translator:` set to the exact model you are running as,
+  for example `translator: Claude Opus 5.5`. Arda wants the page to say clearly which model translated it, so it must be true. Keep every link, footnote and heading in the same place,
   with the same URLs. The date is copied from the original.
 - The build adds the toggle, a short "translated with AI" note, and "Also in English" on the
   Essays list. Show Arda both versions before publishing.
