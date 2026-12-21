@@ -19,6 +19,37 @@ PROJECTS = [
          meta="Machine learning · scikit-learn · Streamlit"),
 ]
 
+EXPAND = '<svg viewBox="0 0 16 16"><path d="M10 2.75h3.25V6M6 13.25H2.75V10M13 3 9.25 6.75M3 13l3.75-3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+LIGHTBOX = """<dialog class="lightbox" aria-label="Enlarged image">
+  <button class="lb-close" type="button" aria-label="Close">&times;</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</dialog>
+<script>
+(function () {
+  var dlg = document.querySelector(".lightbox");
+  if (!dlg || !dlg.showModal) return;
+  var big = dlg.querySelector("img"), cap = dlg.querySelector("figcaption");
+  document.querySelectorAll(".shot").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var img = btn.querySelector("img");
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      cap.textContent = btn.dataset.caption || "";
+      dlg.showModal();
+      document.documentElement.classList.add("lb-open");
+    });
+  });
+  function close() {
+    dlg.classList.add("closing");
+    setTimeout(function () { dlg.classList.remove("closing"); dlg.close(); }, 160);
+  }
+  dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest(".lb-close") || e.target === big) close(); });
+  dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+  dlg.addEventListener("close", function () { document.documentElement.classList.remove("lb-open"); });
+})();
+</script>"""
+
 SITE = "https://ardadogan.me"
 DEFAULT_DESC = ("Arda Dogan, Cybernetics and Robotics student at NTNU in Trondheim, Norway. "
                 "Projects in control theory, robotics and machine learning, and essays.")
@@ -131,15 +162,16 @@ def row(p):
     img_html = f'<img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">'
     if p.get("img_dark"):
         img_html = f'<picture><source srcset="/assets/img/{p["img_dark"]}" media="(prefers-color-scheme: dark)">{img_html}</picture>'
-    return f'''  <li>
-    <a class="project" href="{url}">
+    return f'''  <li class="project">
+    <button class="shot" type="button" aria-label="Enlarge image: {p["name"]}" data-caption="{p["name"]}">
       {img_html}
-      <div>
-        <span class="num">{date_label}</span>
-        <h2>{p["name"]}{ARROW}</h2>
-        <p>{p["text"]}</p>
-        <span class="meta">{p["meta"]}</span>
-      </div>
+      <span class="zoom" aria-hidden="true">{EXPAND}</span>
+    </button>
+    <a class="project-text" href="{url}">
+      <span class="num">{date_label}</span>
+      <h2>{p["name"]}{ARROW}</h2>
+      <p>{p["text"]}</p>
+      <span class="meta">{p["meta"]}</span>
     </a>
   </li>'''
 
@@ -173,7 +205,7 @@ def timeline(label, items):
 EDU = timeline("Education", EDUCATION) + timeline("Experience", EXPERIENCE)
 
 page("index", "Arda Dogan · Cybernetics and Robotics student at NTNU", extra_head=PERSON_LD, body=
-     '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU)
+     '<section>\n<h2 class="label">Projects</h2>\n<ul class="projects">\n' + "\n".join(row(p) for p in sorted(PROJECTS, key=lambda p: (p["end"], p["start"]), reverse=True)) + '\n</ul>\n</section>\n' + EDU + LIGHTBOX)
 
 # ---------------------------------------------------------------------------
 # Essays

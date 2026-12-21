@@ -61,25 +61,37 @@ section + section { margin-top: 72px; }
 .projects li + li { border-top: 1px solid var(--line); }
 .project {
   display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: center;
-  padding: 26px 16px; margin: 0 -16px; border-radius: 10px;
-  transition: background .2s ease;
+  padding: 28px 0;
 }
-.project:hover { background: var(--hover); }
 .project picture { display: block; width: 100%; }
 .project img {
-  width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
+  display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px;
   background: var(--line);
   box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px -12px rgb(0 0 0 / .25);
-  transition: transform .35s ease;
+  transition: transform .35s ease, box-shadow .35s ease;
 }
-.project:hover img { transform: translateY(-3px); }
+.shot {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; cursor: zoom-in; border-radius: 6px;
+}
+.shot:hover img { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--line), 0 2px 4px rgb(0 0 0 / .08), 0 16px 32px -14px rgb(0 0 0 / .35); }
+.zoom {
+  position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgb(20 18 16 / .72); color: #fff; backdrop-filter: blur(4px);
+  opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s;
+}
+.zoom svg { width: 15px; height: 15px; }
+.shot:hover .zoom, .shot:focus-visible .zoom { opacity: 1; transform: translateY(-3px); }
+@media (hover: none) { .zoom { opacity: .9; transform: none; } }
+.project-text { display: block; }
 .num { display: block; font-size: 13px; line-height: 1; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .project h2 {
   font: 500 24px/1.25 var(--serif); letter-spacing: -0.01em; margin-bottom: 8px;
   display: flex; align-items: center; gap: 6px;
 }
 .project h2 svg { color: var(--muted); opacity: 0; transform: translate(-3px, 3px); transition: all .2s; }
-.project:hover h2 svg { opacity: 1; transform: none; color: var(--accent); }
+.project-text:hover h2 svg { opacity: 1; transform: none; color: var(--accent); }
 .project p { color: var(--muted); }
 .meta { display: block; margin-top: 12px; font-size: 13px; color: var(--accent); }
 
@@ -202,3 +214,37 @@ nav a.contact {
   font-weight: 500; transition: background .15s, color .15s;
 }
 nav a.contact:hover { background: var(--accent); color: var(--bg); }
+
+/* Bigger project images on wide screens only */
+@media (min-width: 900px) {
+  .wrap { max-width: 940px; }
+  .project { grid-template-columns: 400px 1fr; gap: 36px; }
+}
+
+/* Lightbox */
+.lightbox {
+  border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh;
+  width: 100vw; height: 100vh; margin: 0; overflow: hidden;
+}
+.lightbox::backdrop { background: rgb(14 12 10 / .86); backdrop-filter: blur(6px); }
+.lightbox[open] { display: grid; place-items: center; animation: lb-in .22s ease both; }
+.lightbox[open]::backdrop { animation: lb-fade .22s ease both; }
+.lightbox.closing { animation: lb-out .16s ease both; }
+.lightbox.closing::backdrop { animation: lb-fade .16s ease reverse both; }
+.lightbox figure { margin: 0; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 100%; }
+.lightbox img {
+  max-width: min(1400px, 94vw); max-height: 82vh; width: auto; height: auto;
+  border-radius: 8px; background: #fff; box-shadow: 0 24px 80px rgb(0 0 0 / .5); cursor: zoom-out;
+}
+.lightbox figcaption { font: 500 18px/1.3 var(--serif); color: #efebe4; text-align: center; }
+.lb-close {
+  position: fixed; top: 18px; right: 18px; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; background: rgb(255 255 255 / .12); color: #fff; font-size: 28px; line-height: 1; cursor: pointer;
+  transition: background .15s;
+}
+.lb-close:hover { background: rgb(255 255 255 / .24); }
+html.lb-open { overflow: hidden; }
+@keyframes lb-in { from { opacity: 0; transform: scale(.97); } }
+@keyframes lb-out { to { opacity: 0; transform: scale(.97); } }
+@keyframes lb-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lightbox, .lightbox::backdrop { animation: none !important; } }
