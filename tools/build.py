@@ -7,7 +7,7 @@ PROJECTS = [
          img_dark="cart-pole-dark.jpg", updated="UI updated Dec 2026",
          alt="Cart-pole simulation in the browser", pos="center top",
          text="An LQR controller and Kalman filter on an ESP32, balancing a nonlinear cart-pole simulated in Python from noisy sensor readings.",
-         meta="Control theory · Embedded · C++ · Python"),
+         meta="Control theory · Embedded · C++ · Python", demo="/demos/cart-pole/"),
     dict(name="Simulated robot arm", repo="SimulatedRobotArm", start="2026-06", end="2026-07", img="robot-arm.gif",
          img_dark="robot-arm-dark.gif", updated="GIFs updated Dec 2026",
          alt="Three inverse kinematics solvers moving a 3-link arm to the same target", pos="center",
@@ -163,18 +163,19 @@ def row(p):
     img_html = f'<img src="/assets/img/{p["img"]}" alt="{p["alt"]}" style="object-position:{p["pos"]}" loading="lazy">'
     if p.get("img_dark"):
         img_html = f'<picture><source srcset="/assets/img/{p["img_dark"]}" media="(prefers-color-scheme: dark)">{img_html}</picture>'
+    demo = f'<a href="{p["demo"]}">Try the simulation</a>' if p.get("demo") else ""
     return f'''  <li class="project">
     <button class="shot" type="button" aria-label="Enlarge image: {p["name"]}" data-caption="{p["name"]}">
       {img_html}
       <span class="zoom" aria-hidden="true">{EXPAND}</span>
     </button>
-    <a class="project-text" href="{url}">
+    <div class="project-text">
       <span class="num">{date_label}</span>
-      <h2>{p["name"]}</h2>
+      <h2><a href="{url}">{p["name"]}</a></h2>
       <p>{p["text"]}</p>
       <span class="meta">{p["meta"]}</span>
-      <span class="code">Code{ARROW}</span>
-    </a>
+      <div class="links">{demo}<a href="{url}" aria-label="Code: {p["name"]}">Code{ARROW}</a></div>
+    </div>
   </li>'''
 
 
@@ -408,6 +409,9 @@ else:
 
 page("essays", "Essays · Arda Dogan", essays_body, url="/essays/",
      desc="Essays by Arda Dogan, Cybernetics and Robotics student at NTNU.")
+
+# Demo pages (demos/<name>/) are written by hand, not generated, so list them here
+SITEMAP += [p["demo"] for p in PROJECTS if p.get("demo")]
 
 # Sitemap and robots.txt for search engines
 urls = "\n".join(f"  <url><loc>{SITE}{u}</loc></url>" for u in dict.fromkeys(SITEMAP))

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart-pole simulation · Arda Dogan</title>
+    <meta name="description" content="Push a simulated cart-pole and watch an LQR controller and Kalman filter recover its balance, in the browser.">
+    <link rel="canonical" href="https://ardadogan.me/demos/cart-pole/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Arda Dogan">
+    <meta property="og:title" content="Cart-pole simulation">
+    <meta property="og:description" content="Push a simulated cart-pole and watch an LQR controller and Kalman filter recover its balance, in the browser.">
+    <meta property="og:url" content="https://ardadogan.me/demos/cart-pole/">
+    <meta property="og:image" content="https://ardadogan.me/assets/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1a17'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='36' fill='%23f3eee6'%3EA%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Site additions. style.css and sim.js are unchanged copies from the cart-pole repo. */
+        :root { --bg: #f6f3ee; }
+        @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161513; } }
+        :root[data-theme="dark"] { --bg: #161513; }
+        .site-bar { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 20px; font-size: 14px; }
+        .site-bar a { color: var(--muted); text-decoration: none; }
+        .site-bar a:hover { color: var(--text); }
+        .site-bar a:focus-visible { outline: 2px solid var(--copper); outline-offset: 4px; border-radius: 4px; }
+        .sim-note { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    </style>
+</head>
+<body data-mode="software">
+    <main class="app">
+        <nav class="site-bar" aria-label="Site">
+            <a href="/">&larr; Arda Dogan</a>
+            <a href="https://github.com/ardadogan05/cart-pole">Code &#8599;&#xFE0E;</a>
+        </nav>
+        <header class="topbar">
+            <div class="brand-group">
+                <h1>Cart-pole LQR</h1>
+            </div>
+
+            <div class="header-actions">
+                <div class="controller-switch">
+                    <span>Controller</span>
+                    <label class="switch">
+                        <input id="controller-toggle" type="checkbox" checked>
+                        <span class="switch-track"></span>
+                    </label>
+                    <strong id="controller-state">ON</strong>
+                </div>
+                <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button>
+            </div>
+        </header>
+        <p class="sim-note">Browser simulation. In the real project, the controller and Kalman filter run on an ESP32.</p>
+
+        <section class="readouts" aria-label="Current system state">
+            <article>
+                <span>Angle</span>
+                <div class="readout-row">
+                    <strong id="angle-value">5.00°</strong>
+                    <small id="angle-estimate">Kalman 0.00°</small>
+                </div>
+            </article>
+            <article>
+                <span>Position</span>
+                <div class="readout-row">
+                    <strong id="position-value">0.000 m</strong>
+                    <small id="position-estimate">Kalman 0.000 m</small>
+                </div>
+            </article>
+            <article>
+                <span>Control force</span>
+                <strong id="force-value">0.00 N</strong>
+            </article>
+            <article>
+                <span>State</span>
+                <div class="status-row">
+                    <span id="status-dot" class="status-dot settling"></span>
+                    <strong id="status-value" class="status settling">Settling</strong>
+                </div>
+            </article>
+        </section>
+
+        <section class="stage-shell">
+            <canvas id="sim-canvas" aria-label="Animated cart-pole simulation"></canvas>
+            <div class="stage-legend">
+                <span><i class="actual-key"></i>Actual</span>
+                <span><i class="estimate-key dashed"></i>Kalman</span>
+            </div>
+            <div class="stage-label left">−2.4 m</div>
+            <div class="stage-label center">0</div>
+            <div class="stage-label right">+2.4 m</div>
+            <div id="paused-label" class="paused-label hidden">Paused</div>
+        </section>
+
+        <section class="controls" aria-label="Simulation controls">
+            <div class="button-group">
+                <button id="pause-button" class="button primary" type="button">Pause</button>
+                <button id="reset-button" class="button" type="button">Reset</button>
+            </div>
+
+            <div class="button-group pushes">
+                <button id="push-left" class="button" type="button">← Push</button>
+                <button id="push-right" class="button" type="button">Push →</button>
+            </div>
+
+            <label class="field" for="angle-input">
+                <span>Reset angle <strong id="reset-angle-value">5°</strong></span>
+                <input id="angle-input" type="range" min="1" max="45" value="5" step="0.5">
+            </label>
+
+            <label class="field" for="force-input">
+                <span>Force limit <strong id="force-limit-value">10 N</strong></span>
+                <input id="force-input" type="range" min="1" max="30" value="10" step="0.5">
+            </label>
+
+            <label class="field compact" for="speed-input">
+                <span>Speed</span>
+                <select id="speed-input">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                </select>
+            </label>
+        </section>
+
+        <section class="history">
+            <div class="history-head">
+                <h2>Response history (10 s)</h2>
+                <div class="legend" aria-label="Chart legend">
+                    <span><i class="angle-key"></i>Actual</span>
+                    <span><i class="estimate-key"></i>Kalman</span>
+                    <span><i class="sensor-key"></i>Sensor</span>
+                    <span><i class="force-key"></i>Force</span>
+                </div>
+            </div>
+            <canvas id="chart-canvas" aria-label="Angle and control force history"></canvas>
+        </section>
+
+        <footer>
+            <span>M = 1.0 kg · m = 0.1 kg · l = 0.5 m · σ_p = 2 mm · σ_θ = 0.2°</span>
+            <span id="time-value">t = 0.00 s</span>
+        </footer>
+    </main>
+
+    <script src="sim.js"></script>
+</body>
+</html>

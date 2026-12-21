@@ -84,7 +84,6 @@ section + section { margin-top: 72px; }
 .zoom svg { width: 15px; height: 15px; }
 .shot:hover .zoom, .shot:focus-visible .zoom { opacity: 1; transform: translateY(-3px); }
 @media (hover: none) { .zoom { opacity: .9; transform: none; } }
-.project-text { display: block; }
 .num { display: block; font-size: 13px; line-height: 1; color: var(--muted); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .project h2 {
   font: 500 24px/1.25 var(--serif); letter-spacing: -0.01em; margin-bottom: 8px;
@@ -92,11 +91,14 @@ section + section { margin-top: 72px; }
 }
 .project p { color: var(--muted); }
 .meta { display: block; margin-top: 12px; font-size: 13px; color: var(--accent); }
-.code {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding-bottom: 1px;
-  font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--muted); transition: color .15s, border-color .15s;
+.project h2 a { transition: color .15s; }
+.project h2 a:hover { color: var(--accent); }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 14px; font-weight: 500; }
+.links a {
+  display: inline-flex; align-items: center; gap: 4px; padding-bottom: 1px;
+  border-bottom: 1px solid var(--muted); transition: color .15s, border-color .15s;
 }
-.project-text:hover .code { color: var(--accent); border-color: var(--accent); }
+.links a:hover { color: var(--accent); border-color: var(--accent); }
 
 /* Education */
 .edu { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 22px 0; }

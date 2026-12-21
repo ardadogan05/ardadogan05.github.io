@@ -109,11 +109,16 @@ dict(name="Project name", repo="GitHubRepoName", img="file.png",
 
 - The image goes in `assets/img/`. Usually it's a screenshot or figure from the repo's README.
   Optional `img_dark=` gives a dark-mode version. Clicking a project image opens it enlarged in a
-  lightbox (the `LIGHTBOX` snippet in build.py). The title and text link to the GitHub repo, shown by a visible "Code" label.
+  lightbox (the `LIGHTBOX` snippet in build.py). The title and a visible "Code" link go to the GitHub repo.
   Use images at least about 1200px wide, so they stay sharp when enlarged.
 - **Dates:** use the first and last *meaningful* commits
   (`git log --reverse --format=%as | head -1` and `git log -1`). Ignore later typo or README fixes.
   Projects are sorted with the most recently finished first.
+- Optional `demo="/demos/<name>/"` adds a "Try the simulation" link. `demos/cart-pole/` is a copy of
+  the browser simulation in the cart-pole repo (`animation/`): `sim.js` and `style.css` are unchanged
+  copies, and `index.html` is edited by hand (back link, note that it is only a simulation, no ESP32
+  tab, no Google Fonts). To update it, copy those two files over again. Keep the note: Arda doesn't
+  want visitors to think they are controlling the real ESP32 setup.
 - Keep the description to one sentence. Arda found long text and tag pills clunky.
 - Arda picks which projects are featured. Don't add repos on your own initiative.
 
