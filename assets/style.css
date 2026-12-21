@@ -90,10 +90,13 @@ section + section { margin-top: 72px; }
   font: 500 24px/1.25 var(--serif); letter-spacing: -0.01em; margin-bottom: 8px;
   display: flex; align-items: center; gap: 6px;
 }
-.project h2 svg { color: var(--muted); opacity: 0; transform: translate(-3px, 3px); transition: all .2s; }
-.project-text:hover h2 svg { opacity: 1; transform: none; color: var(--accent); }
 .project p { color: var(--muted); }
 .meta { display: block; margin-top: 12px; font-size: 13px; color: var(--accent); }
+.code {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding-bottom: 1px;
+  font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--muted); transition: color .15s, border-color .15s;
+}
+.project-text:hover .code { color: var(--accent); border-color: var(--accent); }
 
 /* Education */
 .edu { display: grid; grid-template-columns: 170px 1fr; gap: 24px; padding: 22px 0; }

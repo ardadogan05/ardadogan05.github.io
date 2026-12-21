@@ -109,7 +109,7 @@ dict(name="Project name", repo="GitHubRepoName", img="file.png",
 
 - The image goes in `assets/img/`. Usually it's a screenshot or figure from the repo's README.
   Optional `img_dark=` gives a dark-mode version. Clicking a project image opens it enlarged in a
-  lightbox (the `LIGHTBOX` snippet in build.py). The title and text link to the GitHub repo.
+  lightbox (the `LIGHTBOX` snippet in build.py). The title and text link to the GitHub repo, shown by a visible "Code" label.
   Use images at least about 1200px wide, so they stay sharp when enlarged.
 - **Dates:** use the first and last *meaningful* commits
   (`git log --reverse --format=%as | head -1` and `git log -1`). Ignore later typo or README fixes.

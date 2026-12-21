@@ -170,9 +170,10 @@ def row(p):
     </button>
     <a class="project-text" href="{url}">
       <span class="num">{date_label}</span>
-      <h2>{p["name"]}{ARROW}</h2>
+      <h2>{p["name"]}</h2>
       <p>{p["text"]}</p>
       <span class="meta">{p["meta"]}</span>
+      <span class="code">Code{ARROW}</span>
     </a>
   </li>'''
 
