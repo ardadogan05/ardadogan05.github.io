@@ -284,8 +284,9 @@ def parse_essay(text):
 
 def nice_date(iso):
     d = _date.fromisoformat(iso)
-    # Full date, so search engines don't read "December 2026" as 1 December
-    return f"{d.day} {['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
+    # Visible date is month and year (Arda's choice). Search engines get the full date
+    # from <time datetime>, article:published_time and the Article JSON-LD.
+    return f"{['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
 
 
 def essay_html(meta, toc, body, notes, toggle="", note=""):
