@@ -49,7 +49,7 @@ grep -rn '{[A-Za-z_]*}' --include=index.html .   # must print nothing
    ---
    title: Essay title
    subtitle: Optional one-line subtitle
-   date: 2027-03-14          # ISO date; shown as "March 2027"
+   date: 2027-03-14          # ISO date; shown as "14 March 2027"
    ---
    ```
 

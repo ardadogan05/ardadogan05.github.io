@@ -284,7 +284,8 @@ def parse_essay(text):
 
 def nice_date(iso):
     d = _date.fromisoformat(iso)
-    return f"{['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
+    # Full date, so search engines don't read "December 2026" as 1 December
+    return f"{d.day} {['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
 
 
 def essay_html(meta, toc, body, notes, toggle="", note=""):
@@ -304,7 +305,7 @@ def essay_html(meta, toc, body, notes, toggle="", note=""):
   <a class="back" href="/essays/">&larr; Essays</a>
   <h1>{inline(meta.get("title", "Untitled"))}</h1>
   {sub}
-  <p class="essay-meta">{nice_date(meta["date"])} &middot; {mins} min read</p>
+  <p class="essay-meta"><time datetime="{meta["date"]}">{nice_date(meta["date"])}</time> &middot; {mins} min read</p>
   {toggle}{note}
 </div>
 {contents}
@@ -390,14 +391,14 @@ if os.path.isdir(ESSAY_DIR):
         excerpt = meta.get("description") or meta.get("subtitle") or " ".join(plain.split()[:30]) + "…"
         article_ld = '<script type="application/ld+json">' + json.dumps({
             "@context": "https://schema.org", "@type": "Article",
-            "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"],
+            "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"], "dateModified": meta.get("updated", meta["date"]),
             "inLanguage": orig_lang,
             "author": {"@type": "Person", "name": "Arda Dogan", "url": SITE + "/"},
             "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}) + '</script>'
         page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', content,
              path=os.path.join(out, "essays", slug, "index.html"), body_class="reading",
              desc=_html.unescape(re.sub(r"<[^>]+>", "", excerpt)), url=f"/essays/{slug}/", og_type="article",
-             extra_head=article_ld)
+             extra_head=article_ld + f'\n<meta property="article:published_time" content="{meta["date"]}">')
 
 ESSAYS.sort(key=lambda e: e[1]["date"], reverse=True)
 
