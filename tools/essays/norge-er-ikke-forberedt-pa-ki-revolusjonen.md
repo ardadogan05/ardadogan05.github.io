@@ -1,6 +1,6 @@
 ---
 title: Norge er ikke forberedt på KI-revolusjonen
-date: 2026-12-22
+date: 2026-12-16
 lang: no
 ---
 

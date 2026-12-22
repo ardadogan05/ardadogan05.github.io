@@ -1,6 +1,6 @@
 ---
 title: Norway is not prepared for the AI revolution
-date: 2026-12-22
+date: 2026-12-16
 translator: Claude Opus 5.6
 ---
 
