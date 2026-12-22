@@ -53,6 +53,9 @@ grep -rn '{[A-Za-z_]*}' --include=index.html .   # must print nothing
    ---
    ```
 
+   Optional: `postscript: …` adds a short note after the essay, set apart in a small sans-serif box
+   (for example, where else it was sent). Give the translation its own translated `postscript:`.
+
    Then convert the document:
    - **Paragraphs:** separate them with a blank line. Line breaks inside a paragraph are joined.
    - **Section headings:** use `## Heading`. They are numbered 1, 2, 3 automatically, so

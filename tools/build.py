@@ -299,6 +299,8 @@ def essay_html(meta, toc, body, notes, toggle="", note=""):
     sub = f'<p class="essay-sub">{inline(meta["subtitle"])}</p>' if meta.get("subtitle") else ""
     contents = f'''<aside class="toc"><details open><summary>Contents</summary><ol>{toc_html}</ol></details></aside>''' if toc else ""
     lang = f' lang="{_html.escape(meta["lang"])}"' if meta.get("lang") else ""
+    # Optional note after the essay ("postscript:" in the header), set apart from the essay text
+    postscript = f'<aside class="postscript"><p>{inline(meta["postscript"])}</p></aside>' if meta.get("postscript") else ""
     return f'''<article class="essay"{lang}>
 <div class="essay-main">
 <div class="essay-head">
@@ -312,6 +314,7 @@ def essay_html(meta, toc, body, notes, toggle="", note=""):
 <div class="prose">
 {body}
 </div>
+{postscript}
 {notes_html}
 </div>
 </article>'''

@@ -276,3 +276,11 @@ html.lb-open { overflow: hidden; }
 .essay-row time { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .also { font-size: 12px; color: var(--accent); }
 @media (max-width: 640px) { .essay-row time { align-items: flex-start; } .lang-toggle button span { display: none; } }
+
+/* Note after an essay, set apart from the essay text */
+.postscript {
+  margin-top: 40px; padding: 16px 20px; border-left: 2px solid var(--accent);
+  background: var(--hover); border-radius: 0 8px 8px 0;
+  font: 14px/1.6 var(--sans); color: var(--muted);
+}
+.postscript p { margin: 0; }
