@@ -2,6 +2,7 @@
 title: Norge er ikke forberedt på KI-revolusjonen
 date: 2026-12-16
 lang: no
+postscript: Jeg har også sendt spørsmål om dette til Finansdepartementet.
 ---
 
 I dag sliter jeg med å tenke på veldefinerte digitale ingeniøroppgaver som jeg kunne ha løst raskere, billigere eller mer effektivt enn de mest avanserte KI-modellene. Jeg går tredje året på sivilingeniørstudiet i kybernetikk og robotikk ved NTNU. Vi trenger ikke å tenke altfor langt tilbake, bare tre til fire år, da språkmodeller knapt klarte å løse problemer innen matematikk eller fysikk på videregående nivå.

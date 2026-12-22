@@ -2,6 +2,7 @@
 title: Norway is not prepared for the AI revolution
 date: 2026-12-16
 translator: Claude Opus 5.6
+postscript: I have also sent questions about this to the Norwegian Ministry of Finance.
 ---
 
 Today I struggle to think of well-defined digital engineering tasks that I could have solved faster, more cheaply or more efficiently than the most advanced AI models. I am in the third year of my integrated master's degree in cybernetics and robotics at NTNU. We do not have to think back very far, only three to four years, to when language models could barely solve problems in mathematics or physics at upper secondary school level.
