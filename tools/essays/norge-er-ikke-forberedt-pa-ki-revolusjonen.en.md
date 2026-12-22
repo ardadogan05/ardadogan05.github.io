@@ -16,10 +16,15 @@ Given the speed of development and the capabilities of today's AI models, it is 
 
 The agreement states that the gains are to be distributed "in line with Norwegian traditions". It acknowledges that the technology is owned by foreign companies, but offers no proposals for how a small country like Norway is to dictate to them how the value should be distributed. If we wait until the need for labour has been substantially reduced, workers' bargaining power will already have been weakened.
 
-Following the precautionary principle, the government should go far beyond today's declaration of intent and do three things:
+In his [budget speech in October](https://www.regjeringen.no/no/aktuelt/finanstalen2/id3176576/), Finance Minister Jens Stoltenberg pointed out that a well-organised labour market, the tax system and a strong public sector can help ensure that the gains from AI are distributed fairly. But all of these depend to a large extent on people having jobs. What is the plan if they do not?
 
-- Appoint a public commission to examine how the welfare state is to be financed if revenue from taxes on labour falls substantially.
-- Take the initiative for international cooperation on taxing AI-driven value creation, so that Norway secures its share when the leading companies are foreign.
-- Examine concrete schemes for distributing the gains if retraining is not enough and workers' bargaining power is weakened.
+Following the precautionary principle, the government should go far beyond today's declaration of intent and do four things:
+
+- **Quantify the risk.** By the summer of 2027, the Ministry of Finance should present calculations of what happens to government revenue if AI replaces 10, 25 or 50 percent of today's paid work.
+- **Tax the value where it is used.** Norway should demand international rules for taxing AI-driven value creation. If such rules are not in place by 2029, the government must have a national alternative ready.
+- **Decide on the distribution in advance.** The Storting, Norway's parliament, should adopt a scheme, for example a fund modelled on the Norwegian oil fund, that takes effect if labour's share of value creation falls below a set threshold.
+- **Stop postponing regulation.** Norway's AI Act was planned to enter into force in late summer 2026, but will now [not be put before the Storting until spring 2027](https://www.lawai.no/blogg/lopende-oversikt-over-utviklingen-i-ki-regelverket). The act must be passed in 2027, with a supervisory authority that has the powers and the expertise to stop dangerous systems.
 
 Norway must start preparing now, before we gradually lose our ability to negotiate.
+
+I am due to finish my degree in 2029, the same year the AI agreement expires. By then, Norway must have a plan, not yet another declaration of intent.

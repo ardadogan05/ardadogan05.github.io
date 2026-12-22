@@ -16,10 +16,15 @@ Gitt utviklingshastigheten og egenskapene til dagens KI-modeller, er det ikke ut
 
 Avtalen fastslår at gevinstene skal fordeles "i tråd med tradisjonene i Norge". Den erkjenner selv at teknologien eies av utenlandske aktører, men mangler forslag til hvordan et lite land som Norge skal pålegge dem hvordan verdiene skal fordeles. Hvis vi venter til behovet for arbeidskraft er vesentlig redusert, vil arbeidstakernes forhandlingsmakt allerede være svekket.
 
-Ut fra et føre-var-prinsipp bør regjeringen gå langt utover dagens intensjonsavtale og gjøre tre ting:
+I [finanstalen i oktober](https://www.regjeringen.no/no/aktuelt/finanstalen2/id3176576/) pekte finansminister Jens Stoltenberg på at et godt organisert arbeidsliv, skattesystemet og en sterk offentlig sektor kan bidra til at gevinstene ved KI fordeles rettferdig. Men alle disse forutsetter i stor grad at folk har arbeid. Hva er planen dersom de ikke har det?
 
-- Sette ned et offentlig utvalg som utreder hvordan velferdsstaten skal finansieres dersom inntektene fra skatt på arbeid reduseres vesentlig.
-- Ta initiativ til internasjonalt samarbeid om beskatning av KI-drevet verdiskapning, slik at Norge sikrer sin andel når de ledende selskapene er utenlandske.
-- Utrede konkrete ordninger for fordeling av gevinstene dersom omskolering ikke strekker til og arbeidstakernes forhandlingsmakt svekkes.
+Ut fra et føre-var-prinsipp bør regjeringen gå langt utover dagens intensjonsavtale og gjøre fire ting:
+
+- **Tallfeste risikoen.** Finansdepartementet bør innen sommeren 2027 legge fram beregninger av hva som skjer med statens inntekter dersom KI erstatter 10, 25 eller 50 prosent av dagens lønnsarbeid.
+- **Skattlegge verdiene der de brukes.** Norge bør kreve internasjonale regler for beskatning av KI-drevet verdiskapning. Er slike regler ikke på plass innen 2029, må regjeringen ha et nasjonalt alternativ klart.
+- **Bestemme fordelingen på forhånd.** Stortinget bør vedta en ordning, for eksempel et fond etter modell av oljefondet, som trer i kraft dersom arbeidets andel av verdiskapningen faller under en fastsatt grense.
+- **Slutte å utsette reguleringen.** Den norske KI-loven skulle etter planen tre i kraft sensommeren 2026, men skal nå [først fremmes for Stortinget våren 2027](https://www.lawai.no/blogg/lopende-oversikt-over-utviklingen-i-ki-regelverket). Loven må vedtas i 2027, med et tilsyn som har myndighet og fagfolk til å stanse farlige systemer.
 
 Norge må begynne å forberede seg nå, før vi gradvis mister vår forhandlingsevne.
+
+Etter planen er jeg ferdig utdannet i 2029, samme år som KI-avtalen utløper. Da må Norge ha en plan, ikke enda en intensjonsavtale.
