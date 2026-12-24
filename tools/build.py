@@ -289,6 +289,10 @@ def nice_date(iso):
     return f"{['January','February','March','April','May','June','July','August','September','October','November','December'][d.month-1]} {d.year}"
 
 
+def parse_topics(raw):
+    return [t.strip() for t in re.split(r"[·,]", raw or "") if t.strip()]
+
+
 def essay_html(meta, toc, body, notes, toggle="", note=""):
     words = len(re.sub(r"<[^>]+>", " ", body).split())
     mins = max(1, round(words / 230))
@@ -393,12 +397,16 @@ if os.path.isdir(ESSAY_DIR):
         ESSAYS.append((slug, meta))
         plain = re.sub(r"<[^>]+>", " ", body)
         excerpt = meta.get("description") or meta.get("subtitle") or " ".join(plain.split()[:30]) + "…"
-        article_ld = '<script type="application/ld+json">' + json.dumps({
+        topics = parse_topics(meta.get("topics"))
+        ld = {
             "@context": "https://schema.org", "@type": "Article",
             "headline": _html.unescape(meta.get("title", slug)), "datePublished": meta["date"], "dateModified": meta.get("updated", meta["date"]),
             "inLanguage": orig_lang,
             "author": {"@type": "Person", "name": "Arda Dogan", "url": SITE + "/"},
-            "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}) + '</script>'
+            "image": SITE + "/assets/og.png", "url": f"{SITE}/essays/{slug}/"}
+        if topics:
+            ld["keywords"] = topics
+        article_ld = '<script type="application/ld+json">' + json.dumps(ld) + '</script>'
         page("essays", f'{_html.unescape(meta.get("title", slug))} · Arda Dogan', content,
              path=os.path.join(out, "essays", slug, "index.html"), body_class="reading",
              desc=_html.unescape(re.sub(r"<[^>]+>", "", excerpt)), url=f"/essays/{slug}/", og_type="article",
@@ -406,12 +414,20 @@ if os.path.isdir(ESSAY_DIR):
 
 ESSAYS.sort(key=lambda e: e[1]["date"], reverse=True)
 
+
+def essay_row(slug, m):
+    sub = f'<p>{inline(m["subtitle"])}</p>' if m.get("subtitle") else ""
+    topics = parse_topics(m.get("topics"))
+    meta_html = f'<span class="meta">{" &middot; ".join(inline(t) for t in topics)}</span>' if topics else ""
+    also = f'<span class="also">Also in {m["translated"]}</span>' if m.get("translated") else ""
+    return f'''  <li><a class="essay-row" href="/essays/{slug}/">
+    <div><h2>{inline(m["title"])}</h2>{sub}{meta_html}</div>
+    <time datetime="{m["date"]}">{nice_date(m["date"])}{also}</time>
+  </a></li>'''
+
+
 if ESSAYS:
-    rows = "\n".join(
-        f'''  <li><a class="essay-row" href="/essays/{slug}/">
-    <div><h2>{inline(m["title"])}</h2>{f'<p>{inline(m["subtitle"])}</p>' if m.get("subtitle") else ""}</div>
-    <time datetime="{m["date"]}">{nice_date(m["date"])}{f'<span class="also">Also in {m["translated"]}</span>' if m.get("translated") else ""}</time>
-  </a></li>''' for slug, m in ESSAYS)
+    rows = "\n".join(essay_row(slug, m) for slug, m in ESSAYS)
     essays_body = f'<section>\n<h2 class="label">Essays</h2>\n<ul class="essay-list">\n{rows}\n</ul>\n</section>'
 else:
     essays_body = '<section>\n<h2 class="label">Essays</h2>\n<p class="empty">Nothing published yet. Writing is on the way.</p>\n</section>'

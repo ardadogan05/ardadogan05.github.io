@@ -2,6 +2,7 @@
 title: Norge er ikke forberedt på KI-revolusjonen
 date: 2026-12-16
 lang: no
+topics: AI · Public policy · Economics
 postscript: Jeg har også sendt spørsmål om dette til Finansdepartementet.
 ---
 
